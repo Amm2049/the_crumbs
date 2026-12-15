@@ -140,16 +140,14 @@ How the project moved from idea to production, and what each stage produced.
 
 ---
 
-## 🔑 Demo Credentials
+## 🔑 Try the Demo
 
-To test the application without creating a new account:
+| Area | How to access | What you can do |
+| :--- | :--- | :--- |
+| **Storefront** | [Register](https://the-crumbs-bice.vercel.app/register) or sign in with Google | Browse, cart, Stripe checkout, live order tracking, order history |
+| **Admin dashboard** | Private (protects customer data). A walkthrough video will be linked here. | Live order alerts, analytics charts, product/category/order management |
 
-| Role | Email | Password | Access |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@thecrumbs.com` | `12345678` | Admin Dashboard, Analytics, Product/Category CRUD, Order Management |
-| **Customer** | *(Use Google OAuth or register)* | — | Storefront, Cart, Stripe Checkout, Order History |
-
-> **Stripe Test Cards:** Use test card `4242 4242 4242 4242`, any future date (e.g. `12/34`), and CVC `123` at checkout.
+> **Stripe test mode:** pay with card `4242 4242 4242 4242`, any future date (e.g. `12/34`) and CVC `123`. No real money is charged.
 
 ---
 

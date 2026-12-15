@@ -49,3 +49,6 @@ next-env.d.ts
 .trae/
 .windsurf/
 .gemini/
+
+# IDE settings
+.vscode/

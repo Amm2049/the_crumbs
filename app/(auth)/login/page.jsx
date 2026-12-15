@@ -10,7 +10,10 @@ import { useSearchParams } from 'next/navigation'
 export default function LoginPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [authError, setAuthError] = useState('')
+  // An OAuth failure redirects back here with ?error=..., so seed the message from the URL once.
+  const [authError, setAuthError] = useState(() =>
+    searchParams.get('error') ? 'Authentication failed. Please try again.' : ''
+  )
   const [isMounted, setIsMounted] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
 
@@ -21,13 +24,8 @@ export default function LoginPage() {
       if (active) setIsMounted(true)
     }, 0)
 
-    const errorParam = searchParams.get('error')
-    if (errorParam) {
-      setAuthError('Authentication failed. Please try again.')
-    }
-
     return () => { active = false }
-  }, [searchParams])
+  }, [])
 
   const {
     register,

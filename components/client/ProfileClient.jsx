@@ -235,7 +235,7 @@ export default function ProfileClient({ session: initialSession }) {
                 </div>
                 {formData.image !== (session?.user?.image || initialSession?.user?.image) && (
                   <p className="text-[10px] font-bold text-amber-600 animate-pulse">
-                    Don't forget to save changes!
+                    Don&apos;t forget to save changes!
                   </p>
                 )}
               </div>

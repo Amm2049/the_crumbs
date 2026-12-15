@@ -74,6 +74,8 @@ export default function PayPage() {
     }, [orderId, router]);
 
     useEffect(() => {
+        // Data fetch on mount: state updates happen after `await fetch`, not synchronously.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (orderId) initCheckout();
     }, [orderId, initCheckout]);
 

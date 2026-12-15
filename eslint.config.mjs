@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Prisma client is generated (gitignored), not hand-written.
+    "lib/generated/**",
   ]),
 ]);
 

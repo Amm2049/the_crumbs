@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
+import { formatOrderId } from '@/lib/utils';
 
 export default function SuccessPage() {
     const router = useRouter();
@@ -44,8 +45,8 @@ export default function SuccessPage() {
                 </h1>
                 <p className="text-sm text-[var(--bakery-text-muted)] mb-8 leading-relaxed">
                     {redirectStatus && redirectStatus !== 'succeeded' 
-                        ? `Thank you for your order ${orderId ? `(#${orderId.slice(0, 8).toUpperCase()})` : ''}! Your payment status is currently '${redirectStatus}'. Please check your order history later.`
-                        : `Thank you for your order ${orderId ? `(#${orderId.slice(0, 8).toUpperCase()})` : ''}! We've received your payment, and our bakers are preparing your items.`}
+                        ? `Thank you for your order ${orderId ? `(#${formatOrderId(orderId)})` : ''}! Your payment status is currently '${redirectStatus}'. Please check your order history later.`
+                        : `Thank you for your order ${orderId ? `(#${formatOrderId(orderId)})` : ''}! We've received your payment, and our bakers are preparing your items.`}
                 </p>
 
                 <div className="rounded-2xl bg-amber-50/40 dark:bg-zinc-850/40 p-4 mb-6">

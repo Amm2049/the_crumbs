@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft, RefreshCw, ShoppingBag, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import StripePaymentForm from '@/components/client/payment/StripePaymentForm';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, formatOrderId } from '@/lib/utils';
 import { useTheme } from 'next-themes';
 
 export default function PayPage() {
@@ -181,7 +181,7 @@ export default function PayPage() {
                     <div className="space-y-4">
                         <div className="flex justify-between text-xs text-[var(--bakery-text-muted)]">
                             <span>Order ID</span>
-                            <span className="font-mono font-bold text-[var(--bakery-text)]">#{orderId.slice(0, 8).toUpperCase()}</span>
+                            <span className="font-mono font-bold text-[var(--bakery-text)]">#{formatOrderId(orderId)}</span>
                         </div>
                         <div className="flex justify-between text-xs text-[var(--bakery-text-muted)]">
                             <span>Delivery Address</span>

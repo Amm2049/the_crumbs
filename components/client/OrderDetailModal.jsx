@@ -3,7 +3,7 @@
 import { X, MapPin, MessageSquare } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import OrderStatusTimeline from './OrderStatusTimeline'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatOrderId } from '@/lib/utils'
 
 const statusClasses = {
     PENDING: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400',
@@ -78,7 +78,7 @@ export default function OrderDetailModal({ order, onClose, onCancelled }) {
                 <div className="flex items-center justify-between border-b border-amber-100 dark:border-zinc-800 px-6 py-4">
                     <div>
                         <h2 id="order-modal-title" className="text-lg font-black text-[var(--bakery-text)]">
-                            Order #{order.id.slice(0, 8).toUpperCase()}
+                            Order #{formatOrderId(order.id)}
                         </h2>
                         <p className="text-xs text-[var(--bakery-text-muted)]">
                             {new Date(order.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}

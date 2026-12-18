@@ -10,6 +10,7 @@ import Image from 'next/image'
 import { useAdmin } from '@/context/AdminContext'
 import { usePusher } from '@/hooks/usePusher'
 import UserAvatar from '@/components/shared/UserAvatar'
+import { formatOrderId } from '@/lib/utils'
 
 function playChime() {
   try {
@@ -67,7 +68,7 @@ export default function AdminNavbar() {
     // 2. Order Cancelled Alert
     channel.bind('order-cancelled', (data) => {
       playChime()
-      showToast(`❌ Order #${data.id.slice(0, 8)} was cancelled by ${data.customerName}`, 'red')
+      showToast(`❌ Order #${formatOrderId(data.id)} was cancelled by ${data.customerName}`, 'red')
     })
 
     // 3. Low stock warning

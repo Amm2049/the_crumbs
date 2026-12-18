@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, ChevronDown, Check, Loader2, Calendar, Shopp
 import OrderModal from './OrderModal'
 import { usePusher } from '@/hooks/usePusher'
 import UserAvatar from '@/components/shared/UserAvatar'
+import { formatOrderId } from '@/lib/utils'
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
@@ -453,7 +454,7 @@ export default function OrdersTable({ orders = [], page = 1, totalPages = 1, tot
                       key={order.id}
                       tabIndex={0}
                       role="button"
-                      aria-label={`View order ${order.id.slice(0, 8).toUpperCase()} details`}
+                      aria-label={`View order ${formatOrderId(order.id)} details`}
                       onClick={() => openOrderDetails({ ...order, status: currentStatus })}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -467,7 +468,7 @@ export default function OrdersTable({ orders = [], page = 1, totalPages = 1, tot
                         <div className="flex items-center gap-2">
                           <Hash size={12} className="text-amber-500 opacity-50" />
                           <span className="font-mono text-[10px] font-black text-[var(--bakery-text)]">
-                            {order.id.slice(0, 8).toUpperCase()}
+                            {formatOrderId(order.id)}
                           </span>
                         </div>
                       </td>

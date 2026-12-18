@@ -24,6 +24,10 @@
 | :---: | :---: | :---: |
 | ![Home page](docs/screenshots/home.png) | ![Product catalog](docs/screenshots/products.png) | ![Product detail](docs/screenshots/product-detail.png) |
 
+| Admin Dashboard | Analytics | Order Management |
+| :---: | :---: | :---: |
+| ![Admin dashboard with KPI cards and charts](docs/screenshots/admin-dashboard.png) | ![Revenue by category and top products charts](docs/screenshots/admin-analytics.png) | ![Admin orders table with status filters](docs/screenshots/admin-orders.png) |
+
 ---
 
 ## 🥐 Project Overview
@@ -145,7 +149,7 @@ How the project moved from idea to production, and what each stage produced.
 | Area | How to access | What you can do |
 | :--- | :--- | :--- |
 | **Storefront** | [Register](https://the-crumbs-bice.vercel.app/register) or sign in with Google | Browse, cart, Stripe checkout, live order tracking, order history |
-| **Admin dashboard** | Private (protects customer data). A walkthrough video will be linked here. | Live order alerts, analytics charts, product/category/order management |
+| **Admin dashboard** | Private (protects customer data). See the admin screenshots at the top of this README. | Live order alerts, analytics charts, product/category/order management |
 
 > **Stripe test mode:** pay with card `4242 4242 4242 4242`, any future date (e.g. `12/34`) and CVC `123`. No real money is charged.
 

@@ -7,7 +7,7 @@ import { ChevronLeft } from 'lucide-react'
 import Pagination from '@/components/shared/Pagination'
 import OrderDetailModal from '@/components/client/OrderDetailModal'
 import { useSession } from 'next-auth/react'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatOrderId } from '@/lib/utils'
 import { usePusher } from '@/hooks/usePusher'
 import { OrdersSkeleton } from '@/components/shared/Skeletons'
 
@@ -198,7 +198,7 @@ export default function OrdersClient() {
 
                 {/* Left — order meta + item pills */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--bakery-text)]">Order #{order.id.slice(0, 8)}</p>
+                  <p className="text-sm font-bold text-[var(--bakery-text)]">Order #{formatOrderId(order.id)}</p>
                   <p className="text-xs font-medium text-[var(--bakery-text-muted)]">Placed on {formatDate(order.createdAt)}</p>
 
                   {/* Compact item preview — names only, max 2 */}

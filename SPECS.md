@@ -224,6 +224,7 @@ const statusClasses = {
 | **#11 Debounced Optimistic Cart Quantity Updates** | `hooks/useCart.js`, `components/client/CartItemRow.jsx`, `app/(client)/cart/CartPage.jsx` |
 | **#12 Stripe Safe Dynamic Initialization & Error Hardening** | `app/(client)/checkout/[id]/pay/page.js`, `app/api/payment/create-intent/route.js` |
 | **#13 Multi-Item Add-to-Cart Race Condition Resolution & Skeleton Harmonization** | `hooks/useCart.js`, `app/api/cart/route.js`, `components/shared/Skeletons.jsx`, `components/client/OrdersClient.jsx`, `app/(client)/products/loading.jsx` |
+| **#14 Minimum Order Amount (Stripe ฿10)** | `lib/config.js`, `app/api/orders/route.js`, `app/api/payment/create-intent/route.js`, `app/(client)/cart/CartPage.jsx`, `app/(client)/checkout/[id]/pay/page.js` |
 
 ### Order Cancellation — Key Details
 - Customer can only cancel **their own PENDING orders**
@@ -303,6 +304,13 @@ const statusClasses = {
 - **Backend Product Inclusion**: Added `include: { product: true }` to `POST /api/cart` `handleUpsert` to provide full product metadata upon creation without requiring full cart revalidation.
 - **Skeleton UI Harmonization**: Aligned product grid loading skeletons across `loading.jsx` and `Skeletons.jsx` to `grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5` preventing Cumulative Layout Shift (CLS), and integrated `<OrdersSkeleton />` in `OrdersClient.jsx`.
 
+### Minimum Order Amount (Stripe ฿10) — Key Details
+- **Problem**: Stripe can't charge below ฿10 (1000 satang). Orders were created (stock deducted, cart cleared) before the minimum was checked in `create-intent`, leaving customers with an unpayable PENDING order and the Cancel button hidden in the detail modal.
+- **Single source of truth**: `APP_CONFIG.currency.minOrderTotal` + `isBelowMinOrder()` in `lib/config.js` (compares in satang, same rounding as the Stripe amount). Never hard-code `1000`.
+- **Server rule**: `POST /api/orders` throws `BELOW_MINIMUM` inside the transaction, so stock deductions roll back and the cart is kept; responds `400 { code: 'BELOW_MINIMUM' }`.
+- **Client mirror**: cart shows "add ฿X more" and disables Place Order (desktop + mobile). The server remains the rule.
+- **Legacy stuck orders**: `create-intent` returns `code: 'BELOW_MINIMUM'`; the pay page then shows "Order Below Minimum" with a Cancel Order button (existing PATCH cancel API, restores stock).
+
 ---
 
 ## 📋 Features Pending (Current Roadmap)
@@ -342,4 +350,4 @@ git checkout -b feature/your-feature-name
 
 ---
 
-> Last updated: 2026-08-31 — Multi-Item Add-to-Cart Race Condition Resolution & Skeleton Harmonization documented.
+> Last updated: 2026-12-19 — Minimum Order Amount (Stripe ฿10) documented.

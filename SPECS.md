@@ -127,7 +127,7 @@ OrderStatus: PENDING | PROCESSING | READY | DELIVERED | CANCELLED
   - `/admin/*` → must be ADMIN
   - `/cart`, `/orders/*` → must be logged in
   - `/login`, `/register` → redirects if already logged in
-- **Seed admin:** `admin@thecrumbs.com` / `Admin123!`
+- **Seed admin:** `admin@thecrumbs.com`; password from `SEED_ADMIN_PASSWORD` in `.env` (never commit it). The seed only sets it when creating the admin; it never overwrites an existing password.
 
 ---
 

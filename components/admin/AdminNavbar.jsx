@@ -2,7 +2,7 @@
 
 import { signOut, useSession } from 'next-auth/react'
 import { LogOut, ChevronDown, Settings, Menu, BellRing } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import StockAlertBell from '@/components/admin/StockAlertBell'
@@ -12,9 +12,30 @@ import { usePusher } from '@/hooks/usePusher'
 import UserAvatar from '@/components/shared/UserAvatar'
 import { formatOrderId } from '@/lib/utils'
 
+// One shared AudioContext: creating one per chime leaks (they are never closed).
+// Browsers may start it "suspended" until the user interacts with the page (autoplay
+// policy), so we resume() on first interaction and again before each chime.
+let audioCtx = null
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    if (!Ctx) return null
+    audioCtx = new Ctx()
+  }
+  return audioCtx
+}
+
+function unlockAudio() {
+  const ctx = getAudioCtx()
+  if (ctx?.state === 'suspended') ctx.resume().catch(() => {})
+}
+
 function playChime() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)()
+    const ctx = getAudioCtx()
+    if (!ctx) return
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.connect(gain)
@@ -48,12 +69,27 @@ export default function AdminNavbar() {
   // Realtime Noti and Sound
   const { client } = usePusher()
   const [toast, setToast] = useState(null)
+  const toastTimer = useRef(null)
 
   function showToast(message, type = 'amber') {
     setToast({ message, type })
-    // Auto-dismiss toast in 5 seconds
-    setTimeout(() => setToast(null), 5000)
+    // Auto-dismiss in 5s; restart the timer so an older toast's timer can't hide a newer one
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(null), 5000)
   }
+
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  // Unlock audio on the first user interaction (browser autoplay policy)
+  useEffect(() => {
+    const opts = { once: true, capture: true }
+    window.addEventListener('pointerdown', unlockAudio, opts)
+    window.addEventListener('keydown', unlockAudio, opts)
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio, opts)
+      window.removeEventListener('keydown', unlockAudio, opts)
+    }
+  }, [])
 
   useEffect(() => {
     if (!client) return

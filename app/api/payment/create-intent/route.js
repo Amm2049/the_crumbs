@@ -1,7 +1,7 @@
 import Stripe from 'stripe';
 import { auth } from '@/lib/auth';
 import db from '@/lib/db';
-import { APP_CONFIG } from '@/lib/config';
+import { APP_CONFIG, isBelowMinOrder } from '@/lib/config';
 import { response } from '@/lib/api-helper';
 
 export async function POST(request) {
@@ -38,9 +38,14 @@ export async function POST(request) {
         }
         // Server-side recalculation of the amount (satangs/cents)
         const amountInCents = Math.round(order.total * APP_CONFIG.currency.stripeFactor);
-        // Minimum check for Stripe THB transactions (10 THB minimum)
-        if (amountInCents < 1000) {
-            return response({ error: 'Stripe requires a minimum total of ฿10.00' }, 400);
+        // Stripe minimum for THB. New orders are blocked at creation, but older orders below
+        // the minimum may still exist; the code lets the pay page offer to cancel them.
+        if (isBelowMinOrder(order.total)) {
+            const { symbol, minOrderTotal } = APP_CONFIG.currency;
+            return response({
+                error: `This order is below the ${symbol}${minOrderTotal.toFixed(2)} minimum and can't be paid online.`,
+                code: 'BELOW_MINIMUM',
+            }, 400);
         }
 
         let paymentIntent;

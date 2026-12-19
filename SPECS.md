@@ -260,6 +260,8 @@ const statusClasses = {
 - Subscribes to the public products channel (`products`) on the customer shop page to sync storefront stock counts and availability states instantly across all online visitors.
 - Employs secure Form-Data token authorization endpoint at `/api/pusher/auth` validating NextAuth session ownership before channel subscription.
 - Features resilient client hook connection monitoring with automatic 15-second background HTTP API polling fallback.
+- **Broadcast delivery (invariant):** every broadcast goes through `safeTrigger` in `lib/pusher-broadcast.js`, which schedules the send with `after()` from `next/server`. Never call `pusher.trigger` fire-and-forget from a route: on Vercel the function can be frozen once the response is sent, which silently dropped `new-order` events (missing admin chime). `new-order` is sent only from the Stripe webhook, so local testing needs `stripe listen`.
+- **Admin chime:** one shared `AudioContext` in `AdminNavbar.jsx`, resumed on first user interaction and before each chime (browser autoplay policy); the toast timer restarts so an older toast can't hide a newer one.
 
 ### Stripe Payments (Credit Cards & PromptPay) — Key Details
 - Full Stripe integration supporting Credit Cards and PromptPay QR codes.
@@ -350,4 +352,4 @@ git checkout -b feature/your-feature-name
 
 ---
 
-> Last updated: 2026-12-19 — Minimum Order Amount (Stripe ฿10) documented.
+> Last updated: 2026-12-19 — Minimum Order Amount (Stripe ฿10) and reliable Pusher broadcasts (`after()`) documented.

@@ -13,6 +13,13 @@ const db = new PrismaClient({
 })
 
 async function main() {
+  // The admin password comes from the environment, never from this public repo.
+  // Checked before anything is deleted, so a missing value can't leave an empty DB.
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD
+  if (!seedAdminPassword || seedAdminPassword.length < 12) {
+    throw new Error('Set SEED_ADMIN_PASSWORD (at least 12 characters) in your .env before seeding.')
+  }
+
   console.log('🧹 Cleaning up database for a fresh seed...')
   
   // Clear tables in order of dependency to avoid foreign key errors
@@ -24,7 +31,8 @@ async function main() {
 
   console.log('🌱 Database cleared. Starting refined database seed...')
 
-  const adminPassword = await bcrypt.hash('Admin123!', 10)
+  // Only used when the admin doesn't exist yet (update: {} never overwrites a password)
+  const adminPassword = await bcrypt.hash(seedAdminPassword, 10)
 
   await db.user.upsert({
     where: { email: 'admin@thecrumbs.com' },

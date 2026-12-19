@@ -179,6 +179,7 @@ npx prisma migrate deploy
 npx prisma generate
 
 # Seed initial categories, products, and admin user
+# (set SEED_ADMIN_PASSWORD in .env first; see .env.example)
 node prisma/seed.js
 ```
 

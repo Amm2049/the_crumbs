@@ -1,6 +1,7 @@
 import db from "@/lib/db";
 import { handleApiError, parsePagination, response, withAuth } from "@/lib/api-helper";
 import { broadcast } from "@/lib/pusher-broadcast"
+import { APP_CONFIG, isBelowMinOrder } from "@/lib/config"
 
 export const GET = withAuth(async (request, _context, session) => {
     const isAdmin = session.user.role === 'ADMIN';
@@ -131,6 +132,12 @@ export const POST = withAuth(async (request, _context, session) => {
                 }
             }
 
+            // Stripe can't charge below the minimum; refuse now instead of creating an
+            // unpayable PENDING order. Throwing here also rolls back the stock deductions.
+            if (isBelowMinOrder(total)) {
+                throw new Error('BELOW_MINIMUM');
+            }
+
             // Create the order
             const newOrder = await tx.order.create({
                 data: {
@@ -178,6 +185,12 @@ export const POST = withAuth(async (request, _context, session) => {
     } catch (error) {
         if (error.message === 'CART_EMPTY') {
             return response({ error: 'Cart is empty' }, 400);
+        }
+        if (error.message === 'BELOW_MINIMUM') {
+            return response({
+                error: `Minimum order is ${APP_CONFIG.currency.symbol}${APP_CONFIG.currency.minOrderTotal.toFixed(2)}. Please add more items.`,
+                code: 'BELOW_MINIMUM',
+            }, 400);
         }
         if (error.message.startsWith('STOCK_ERROR:')) {
             const productName = error.message.split(':')[1];

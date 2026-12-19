@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronLeft, RefreshCw, ShoppingBag, AlertCircle } from 'lucide-react';
+import { ChevronLeft, RefreshCw, ShoppingBag, AlertCircle, XCircle } from 'lucide-react';
+import { APP_CONFIG } from '@/lib/config';
 import Link from 'next/link';
 import StripePaymentForm from '@/components/client/payment/StripePaymentForm';
 import { formatCurrency, formatOrderId } from '@/lib/utils';
@@ -21,6 +22,10 @@ export default function PayPage() {
     const [error, setError] = useState(null);
     const [devHint, setDevHint] = useState(null);
     const [loading, setLoading] = useState(true);
+    // Order is below Stripe's minimum: it can never be paid, so offer to cancel it
+    const [belowMinimum, setBelowMinimum] = useState(false);
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [cancelError, setCancelError] = useState(null);
 
     const isDark = resolvedTheme === 'dark';
 
@@ -28,6 +33,7 @@ export default function PayPage() {
         setLoading(true);
         setError(null);
         setDevHint(null);
+        setBelowMinimum(false);
 
         try {
             // 1. Fetch Order Details from DB
@@ -53,6 +59,7 @@ export default function PayPage() {
 
             const data = await paymentRes.json();
             if (!paymentRes.ok) {
+                if (data.code === 'BELOW_MINIMUM') setBelowMinimum(true);
                 throw new Error(data.error || 'Payment service is temporarily unavailable. Please try again later.');
             }
 
@@ -72,6 +79,27 @@ export default function PayPage() {
             setLoading(false);
         }
     }, [orderId, router]);
+
+    // Uses the existing cancel API (restores stock; customers may cancel PENDING orders)
+    const handleCancelOrder = async () => {
+        setIsCancelling(true);
+        setCancelError(null);
+        try {
+            const res = await fetch(`/api/orders/${orderId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'CANCELLED' }),
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.error || 'Failed to cancel order');
+            }
+            router.push('/orders');
+        } catch (err) {
+            setCancelError(err.message || 'Failed to cancel order');
+            setIsCancelling(false);
+        }
+    };
 
     useEffect(() => {
         // Data fetch on mount: state updates happen after `await fetch`, not synchronously.
@@ -97,7 +125,7 @@ export default function PayPage() {
                     </div>
 
                     <h2 className="text-2xl font-black text-[var(--bakery-text)] mb-3">
-                        Payment Temporarily Unavailable
+                        {belowMinimum ? 'Order Below Minimum' : 'Payment Temporarily Unavailable'}
                     </h2>
                     <p className="text-sm leading-relaxed text-[var(--bakery-text-muted)] mb-8">
                         {error || 'We are having trouble preparing your payment at this moment. Please try again or check your orders.'}
@@ -109,7 +137,27 @@ export default function PayPage() {
                         </div>
                     )}
 
+                    {belowMinimum && (
+                        <p className="-mt-5 mb-8 text-sm leading-relaxed text-[var(--bakery-text-muted)]">
+                            Cancel this order to release the items, then place a new order of {formatCurrency(APP_CONFIG.currency.minOrderTotal)} or more.
+                        </p>
+                    )}
+                    {cancelError && (
+                        <p className="mb-4 text-xs font-bold text-red-500">{cancelError}</p>
+                    )}
+
                     <div className="flex flex-col sm:flex-row gap-3">
+                        {belowMinimum ? (
+                        <button
+                            type="button"
+                            onClick={handleCancelOrder}
+                            disabled={isCancelling}
+                            className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-red-600 py-3.5 text-sm font-black text-white shadow-lg transition-all hover:bg-red-700 disabled:opacity-60"
+                        >
+                            <XCircle size={16} />
+                            {isCancelling ? 'Cancelling...' : 'Cancel Order'}
+                        </button>
+                        ) : (
                         <button
                             type="button"
                             onClick={initCheckout}
@@ -118,6 +166,7 @@ export default function PayPage() {
                             <RefreshCw size={16} />
                             Try Again
                         </button>
+                        )}
                         <Link
                             href="/orders"
                             className="flex-1 flex items-center justify-center gap-2 rounded-2xl border-2 border-amber-100 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-3.5 text-sm font-black text-[var(--bakery-text)] transition-all hover:bg-amber-50 dark:hover:bg-zinc-700"

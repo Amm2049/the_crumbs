@@ -9,6 +9,7 @@ import ProductCard from '@/components/client/ProductCard'
 import { CartSkeleton, ProductCardSkeleton } from '@/components/shared/Skeletons'
 import { useCart } from '@/hooks/useCart'
 import { formatCurrency } from '@/lib/utils'
+import { APP_CONFIG, isBelowMinOrder } from '@/lib/config'
 import { useToast } from '@/context/ToastContext'
 
 export default function CartPage() {
@@ -50,10 +51,14 @@ export default function CartPage() {
 
   const total = cartItems.reduce((sum, item) => sum + Number(item.quantity ?? 0) * Number(item.product?.price ?? 0), 0)
   const totalItems = cartItems.reduce((sum, item) => sum + Number(item.quantity ?? 0), 0)
+  // Mirrors the server rule in POST /api/orders (the server is the source of truth)
+  const { minOrderTotal } = APP_CONFIG.currency
+  const belowMinimum = cartItems.length > 0 && isBelowMinOrder(total)
+  const amountShort = Math.max(0, minOrderTotal - total)
 
   // Step 1: validate, then show confirmation modal
   const handlePlaceOrder = async () => {
-    if (isPlacingOrder || isSuccess) return
+    if (isPlacingOrder || isSuccess || belowMinimum) return
     setPlaceOrderError('')
     setAddressError('')
 
@@ -224,6 +229,11 @@ export default function CartPage() {
                   <span className="text-lg font-bold text-[var(--bakery-text)]">Total Amount</span>
                   <span className="text-3xl font-black text-amber-600 dark:text-amber-500">{formatCurrency(total)}</span>
                 </div>
+                {belowMinimum && (
+                  <p className="mt-3 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs font-bold text-amber-800 dark:text-amber-300">
+                    Minimum order is {formatCurrency(minOrderTotal)}. Add {formatCurrency(amountShort)} more to check out.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -237,7 +247,7 @@ export default function CartPage() {
             <button
               type="button"
               onClick={handlePlaceOrder}
-              disabled={isPlacingOrder || cartItems.length === 0}
+              disabled={isPlacingOrder || cartItems.length === 0 || belowMinimum}
               className="btn-shimmer mt-8 hidden lg:flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 bg-[length:200%_100%] py-5 text-base font-black tracking-wide text-white transition-all duration-300 hover:scale-[1.03] hover:brightness-110 active:scale-[0.97] disabled:animation-none disabled:bg-none disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none disabled:cursor-not-allowed disabled:scale-100 [&:disabled]:animation-[none] disabled:[animation:none]"
             >
               {isPlacingOrder ? (
@@ -271,6 +281,11 @@ export default function CartPage() {
                 <div>
                   <p className="text-[10px] font-bold text-[var(--bakery-text-muted)] uppercase tracking-wider">Total Amount</p>
                   <p className="text-2xl font-black text-[var(--bakery-text)]">{formatCurrency(total)}</p>
+                  {belowMinimum && (
+                    <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                      Add {formatCurrency(amountShort)} more (min {formatCurrency(minOrderTotal)})
+                    </p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] font-bold text-[var(--bakery-text-muted)] uppercase tracking-wider">Items</p>
@@ -280,7 +295,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handlePlaceOrder}
-                disabled={isPlacingOrder}
+                disabled={isPlacingOrder || belowMinimum}
                 className="btn-shimmer flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 py-4 text-base font-black tracking-wide text-white transition-all duration-300 hover:brightness-110 active:scale-95 disabled:[animation:none] disabled:bg-none disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none"
               >
                 {isPlacingOrder ? (
